@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     environment {
-        AWS_REGION = 'ap-south-1'
-        S3_BUCKET = 'YOUR-BUCKET-NAME'
+        AWS_REGION = 'ap-southeast-2'
+        S3_BUCKET = 'demo-bucket-hemanth-827021007751-ap-southeast-2-an'
     }
 
     stages {
@@ -11,7 +11,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/YOUR-USERNAME/static-web-app.git'
+                    url: 'https://github.com/atcham-hemanth/static-web-app.git'
             }
         }
 
@@ -24,6 +24,8 @@ pipeline {
                     test -f style.css
                     test -f script.js
                 '''
+
+                echo 'Build completed successfully'
             }
         }
 
@@ -31,6 +33,7 @@ pipeline {
             steps {
                 sh '''
                     aws s3 sync . s3://${S3_BUCKET}/ \
+                    --region ${AWS_REGION} \
                     --delete \
                     --exclude ".git/*" \
                     --exclude "Jenkinsfile"
@@ -39,4 +42,3 @@ pipeline {
         }
     }
 }
-
